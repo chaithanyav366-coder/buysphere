@@ -1,0 +1,9 @@
+{% extends "store/base.html" %}
+{% block title %}Wishlist – BuySphere{% endblock %}
+{% block content %}
+<h1>My wishlist</h1>
+<div class="grid">
+  {% for w in items %}{% with p=w.product %}{% include "store/_product_card.html" %}{% endwith %}
+  {% empty %}<p class="muted">Your wishlist is empty. <a href="{% url 'products' %}">Browse products →</a></p>{% endfor %}
+</div>
+{% endblock %}

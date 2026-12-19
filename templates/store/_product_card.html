@@ -1,0 +1,21 @@
+<div class="card product">
+  <a href="{% url 'product_detail' p.slug %}" class="thumb">
+    <img src="{{ p.image_src }}" alt="{{ p.name }}" loading="lazy">
+    {% if p.discount_percent %}<span class="tag">-{{ p.discount_percent }}%</span>{% endif %}
+  </a>
+  <form method="post" action="{% url 'wishlist_toggle' %}" class="heart">
+    {% csrf_token %}<input type="hidden" name="product_id" value="{{ p.id }}">
+    <button title="Wishlist" class="{% if p.id in wishlist_ids %}on{% endif %}">♥</button>
+  </form>
+  <div class="card-body">
+    <small class="muted">{{ p.category.name }}</small>
+    <h3><a href="{% url 'product_detail' p.slug %}">{{ p.name }}</a></h3>
+    <div class="price">₹{{ p.price }}{% if p.old_price %} <del>₹{{ p.old_price }}</del>{% endif %}</div>
+    {% if p.stock > 0 %}
+    <form method="post" action="{% url 'cart_add' %}">
+      {% csrf_token %}<input type="hidden" name="product_id" value="{{ p.id }}">
+      <button class="btn btn-block">Add to cart</button>
+    </form>
+    {% else %}<button class="btn btn-block" disabled>Out of stock</button>{% endif %}
+  </div>
+</div>

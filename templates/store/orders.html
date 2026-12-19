@@ -1,0 +1,18 @@
+{% extends "store/base.html" %}
+{% block title %}My orders – BuySphere{% endblock %}
+{% block content %}
+<h1>My orders</h1>
+{% for o in orders %}
+<div class="card-box order-row">
+  <div class="grow">
+    <strong>Order #{{ o.pk }}</strong> <span class="muted">· {{ o.created|date:"d M Y, H:i" }}</span>
+    <div class="muted">{% for i in o.items.all %}{{ i.name }} × {{ i.quantity }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>
+  </div>
+  <div class="right">
+    <div><strong>₹{{ o.total }}</strong></div>
+    <span class="pill pill-{{ o.status|slugify }}">{{ o.status }}</span>
+    <div><a href="{% url 'order_detail' o.pk %}">View / track →</a></div>
+  </div>
+</div>
+{% empty %}<p class="muted">You haven't placed any orders yet. <a href="{% url 'products' %}">Start shopping →</a></p>{% endfor %}
+{% endblock %}

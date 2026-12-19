@@ -1,0 +1,62 @@
+{% extends "store/base.html" %}
+{% block title %}Register – BuySphere{% endblock %}
+{% block content %}
+<style>
+.auth-wrap{display:grid;grid-template-columns:1fr 1.2fr;max-width:960px;margin:20px auto;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 20px 50px rgba(17,24,39,.15);border:1px solid var(--border)}
+.auth-side{background:linear-gradient(135deg,#312e81,#4f46e5 50%,#7c3aed);color:#fff;padding:44px 34px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.auth-side h2{font-size:1.9rem;margin:0;line-height:1.2}
+.auth-side p{opacity:.9;margin:0}
+.auth-icons{font-size:2rem;letter-spacing:8px}
+.auth-side ul{list-style:none;padding:0;margin:8px 0 0}.auth-side li{margin:7px 0}
+.auth-form{padding:36px}
+.auth-form h1{margin:0 0 4px}
+.auth-form label{display:block;font-weight:600;font-size:.88rem;margin:14px 0 5px}
+.auth-form .pw{position:relative}.auth-form .pw input{padding-right:64px}
+.auth-form .pw button{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;color:#6b7280;font-size:.8rem;font-family:inherit}
+.auth-form small ul{margin:6px 0 0;padding-left:18px}
+@media(max-width:760px){.auth-wrap{grid-template-columns:1fr}.auth-side{padding:28px}.auth-form{padding:26px 22px}}
+</style>
+
+<div class="auth-wrap">
+  <div class="auth-side">
+    <div class="auth-icons">🕶️💍👛</div>
+    <h2>Join BuySphere</h2>
+    <p>Create a free account and start shopping in a minute.</p>
+    <ul>
+      <li>✔ Free delivery on all orders</li>
+      <li>✔ Cash on Delivery available</li>
+      <li>✔ Easy order cancellation</li>
+    </ul>
+  </div>
+
+  <div class="auth-form">
+    <h1>Create account</h1>
+    <p class="muted">It only takes a few details.</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for f in form %}
+        <label for="{{ f.id_for_label }}">{{ f.label }}</label>
+        {% if f.name == 'password1' or f.name == 'password2' %}
+          <div class="pw">{{ f }}<button type="button">Show</button></div>
+        {% else %}
+          {{ f }}
+        {% endif %}
+        {% for e in f.errors %}<small class="error">{{ e }}</small>{% endfor %}
+        {% if f.help_text %}<small class="muted">{{ f.help_text|safe }}</small>{% endif %}
+      {% endfor %}
+      <button class="btn btn-block">Register</button>
+    </form>
+    <p class="muted" style="margin-top:16px">Already have an account? <a href="{% url 'login' %}">Login</a></p>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll(".pw button").forEach(function (b) {
+  b.addEventListener("click", function () {
+    var i = b.parentNode.querySelector("input");
+    i.type = i.type === "password" ? "text" : "password";
+    b.textContent = i.type === "password" ? "Show" : "Hide";
+  });
+});
+</script>
+{% endblock %}

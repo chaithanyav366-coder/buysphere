@@ -1,0 +1,30 @@
+{% extends "store/base.html" %}
+{% block title %}Checkout – BuySphere{% endblock %}
+{% block content %}
+<h1>Checkout</h1>
+<div class="two-col">
+  <form method="post" class="card-box" id="checkoutForm" novalidate>
+    {% csrf_token %}
+    <h3>Delivery address</h3>
+    {% for f in form %}{% if f.name != 'payment_method' %}
+      <label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}
+      {% for e in f.errors %}<small class="error">{{ e }}</small>{% endfor %}
+    {% endif %}{% endfor %}
+
+    <h3>Payment method</h3>
+    <div class="pay-options">
+      {% for radio in form.payment_method %}
+      <label class="pay-option">{{ radio.tag }} <span>{{ radio.choice_label }}</span></label>
+      {% endfor %}
+    </div>
+    {% for e in form.payment_method.errors %}<small class="error">{{ e }}</small>{% endfor %}
+    <button class="btn btn-block">Place order</button>
+  </form>
+
+  <aside class="summary card-box">
+    <h3>Your items</h3>
+    {% for i in items %}<div class="sum"><span>{{ i.product.name }} × {{ i.quantity }}</span><span>₹{{ i.subtotal }}</span></div>{% endfor %}
+    <div class="sum total"><span>Total</span><span>₹{{ total }}</span></div>
+  </aside>
+</div>
+{% endblock %}

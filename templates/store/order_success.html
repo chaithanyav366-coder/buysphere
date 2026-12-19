@@ -1,0 +1,12 @@
+{% extends "store/base.html" %}
+{% block title %}Order placed – BuySphere{% endblock %}
+{% block content %}
+<div class="auth card-box center">
+  <div class="big-icon">✅</div>
+  <h1>Thank you!</h1>
+  <p>Your order <strong>#{{ order.pk }}</strong> has been placed.</p>
+  <p>Total: <strong>₹{{ order.total }}</strong> · {{ order.get_payment_method_display }} · Payment {{ order.payment_status }}</p>
+  <a class="btn" href="{% url 'order_detail' order.pk %}">Track order</a>
+  <a class="btn btn-outline" href="{% url 'products' %}">Continue shopping</a>
+</div>
+{% endblock %}

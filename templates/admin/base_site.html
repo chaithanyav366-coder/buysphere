@@ -1,0 +1,19 @@
+﻿{% extends "admin/base_site.html" %}
+{% block extrahead %}{{ block.super }}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("input[type=password]").forEach(function (inp) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = "Show";
+    b.style.cssText = "margin-left:8px;padding:6px 12px;border:1px solid #79aec8;background:#fff;color:#417690;border-radius:4px;cursor:pointer;";
+    b.addEventListener("click", function () {
+      var hidden = inp.type === "password";
+      inp.type = hidden ? "text" : "password";
+      b.textContent = hidden ? "Hide" : "Show";
+    });
+    inp.insertAdjacentElement("afterend", b);
+  });
+});
+</script>
+{% endblock %}

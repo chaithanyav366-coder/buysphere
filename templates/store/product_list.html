@@ -1,0 +1,31 @@
+{% extends "store/base.html" %}
+{% block title %}{% if category %}{{ category.name }}{% else %}All products{% endif %} – BuySphere{% endblock %}
+{% block content %}
+<h1>{% if category %}{{ category.name }}{% elif q %}Results for “{{ q }}”{% else %}All products{% endif %}</h1>
+
+<form method="get" class="filters">
+  <input type="search" name="q" placeholder="Search..." value="{{ q }}">
+  <input type="number" name="min" placeholder="Min ₹" value="{{ min }}" min="0">
+  <input type="number" name="max" placeholder="Max ₹" value="{{ max }}" min="0">
+  <select name="sort">
+    <option value="new" {% if sort == 'new' %}selected{% endif %}>Newest</option>
+    <option value="low" {% if sort == 'low' %}selected{% endif %}>Price: low to high</option>
+    <option value="high" {% if sort == 'high' %}selected{% endif %}>Price: high to low</option>
+    <option value="name" {% if sort == 'name' %}selected{% endif %}>Name A–Z</option>
+  </select>
+  <button class="btn">Apply</button>
+</form>
+
+<div class="grid">
+  {% for p in page %}{% include "store/_product_card.html" %}
+  {% empty %}<p class="muted">No products found. Try different filters.</p>{% endfor %}
+</div>
+
+{% if page.has_other_pages %}
+<div class="pager">
+  {% if page.has_previous %}<a class="btn btn-sm" href="?{{ qs }}&page={{ page.previous_page_number }}">← Prev</a>{% endif %}
+  <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn btn-sm" href="?{{ qs }}&page={{ page.next_page_number }}">Next →</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

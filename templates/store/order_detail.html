@@ -1,0 +1,36 @@
+{% extends "store/base.html" %}
+{% block title %}Order #{{ order.pk }} – BuySphere{% endblock %}
+{% block content %}
+<h1>Order #{{ order.pk }}</h1>
+<p class="muted">Placed on {{ order.created|date:"d M Y, H:i" }}</p>
+
+<div class="card-box">
+  <h3>Order tracking</h3>
+  {% if order.status == 'Cancelled' %}
+    <p class="bad"><strong>This order was cancelled.</strong></p>
+  {% else %}
+  <ol class="track">
+    {% for label, done in order.tracking_steps %}<li class="{% if done %}done{% endif %}"><span></span>{{ label }}</li>{% endfor %}
+  </ol>
+  {% endif %}
+</div>
+
+<div class="two-col">
+  <div class="card-box">
+    <h3>Items</h3>
+    {% for i in order.items.all %}<div class="sum"><span>{{ i.name }} × {{ i.quantity }}</span><span>₹{{ i.subtotal }}</span></div>{% endfor %}
+    <div class="sum total"><span>Total</span><span>₹{{ order.total }}</span></div>
+  </div>
+  <div class="card-box">
+    <h3>Delivery &amp; payment</h3>
+    <p>{{ order.full_name }}<br>{{ order.address }}<br>{{ order.city }} – {{ order.pincode }}<br>📞 {{ order.phone }}</p>
+    <p>{{ order.get_payment_method_display }} · <strong>{{ order.payment_status }}</strong></p>
+    {% if order.payment_method == 'ONLINE' and order.payment_status != 'Paid' and order.status != 'Cancelled' %}
+      <a class="btn btn-sm" href="{% url 'payment' order.pk %}">Pay now</a>
+    {% endif %}
+    {% if order.status == 'Placed' or order.status == 'Confirmed' %}
+      <form method="post" action="{% url 'order_cancel' order.pk %}" onsubmit="return confirm('Cancel this order?')">{% csrf_token %}<button class="btn btn-sm btn-danger">Cancel order</button></form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

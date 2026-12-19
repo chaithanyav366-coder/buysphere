@@ -1,0 +1,33 @@
+{% extends "store/base.html" %}
+{% block title %}{{ product.name }} – BuySphere{% endblock %}
+{% block content %}
+<div class="detail">
+  <div class="detail-img"><img src="{{ product.image_src }}" alt="{{ product.name }}"></div>
+  <div class="detail-info">
+    <small class="muted"><a href="{% url 'category' product.category.slug %}">{{ product.category.name }}</a></small>
+    <h1>{{ product.name }}</h1>
+    <div class="price big">₹{{ product.price }}
+      {% if product.old_price %}<del>₹{{ product.old_price }}</del> <span class="tag static">-{{ product.discount_percent }}%</span>{% endif %}
+    </div>
+    <p>{{ product.description|linebreaksbr }}</p>
+    <p>{% if product.stock > 5 %}<span class="ok">In stock</span>{% elif product.stock > 0 %}<span class="warn">Only {{ product.stock }} left!</span>{% else %}<span class="bad">Out of stock</span>{% endif %}</p>
+
+    {% if product.stock > 0 %}
+    <form method="post" action="{% url 'cart_add' %}" class="row-form">
+      {% csrf_token %}<input type="hidden" name="product_id" value="{{ product.id }}">
+      <div class="qty"><button type="button" data-step="-1">−</button><input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}"><button type="button" data-step="1">+</button></div>
+      <button class="btn">Add to cart</button>
+    </form>
+    {% endif %}
+    <form method="post" action="{% url 'wishlist_toggle' %}">
+      {% csrf_token %}<input type="hidden" name="product_id" value="{{ product.id }}">
+      <button class="btn btn-outline">{% if product.id in wishlist_ids %}♥ Remove from wishlist{% else %}♡ Add to wishlist{% endif %}</button>
+    </form>
+  </div>
+</div>
+
+{% if related %}
+<h2 class="section-title">You may also like</h2>
+<div class="grid">{% for p in related %}{% include "store/_product_card.html" %}{% endfor %}</div>
+{% endif %}
+{% endblock %}

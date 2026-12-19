@@ -1,0 +1,46 @@
+{% extends "store/base.html" %}
+{% block title %}Payment – BuySphere{% endblock %}
+{% block content %}
+<div class="auth card-box center">
+  <h1>Pay ₹{{ order.total }}</h1>
+  <p class="muted">Order #{{ order.pk }}</p>
+
+  <form id="verifyForm" method="post" action="{% url 'payment_verify' order.pk %}">
+    {% csrf_token %}
+    <input type="hidden" name="razorpay_payment_id" id="rp_payment_id">
+    <input type="hidden" name="razorpay_order_id" id="rp_order_id">
+    <input type="hidden" name="razorpay_signature" id="rp_signature">
+    {% if not gateway_configured %}<input type="hidden" name="demo" value="1">{% endif %}
+  </form>
+
+  {% if gateway_configured %}
+    <button class="btn btn-block" id="payBtn">Pay with Razorpay</button>
+    <p class="muted"><small>Razorpay TEST mode – use test card 4111 1111 1111 1111, any future expiry, any CVV.</small></p>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script>
+      document.getElementById('payBtn').onclick = function () {
+        new Razorpay({
+          key: "{{ key_id }}",
+          amount: "{{ amount }}",
+          currency: "INR",
+          name: "BuySphere",
+          description: "Order #{{ order.pk }}",
+          order_id: "{{ order.razorpay_order_id }}",
+          prefill: { name: "{{ order.full_name|escapejs }}", contact: "{{ order.phone }}" },
+          theme: { color: "#4f46e5" },
+          handler: function (r) {
+            document.getElementById('rp_payment_id').value = r.razorpay_payment_id;
+            document.getElementById('rp_order_id').value = r.razorpay_order_id;
+            document.getElementById('rp_signature').value = r.razorpay_signature;
+            document.getElementById('verifyForm').submit();
+          }
+        }).open();
+      };
+    </script>
+  {% else %}
+    <div class="alert alert-info">Demo gateway: Razorpay keys are not configured, so this simulates a test payment.</div>
+    <button class="btn btn-block" form="verifyForm">Simulate successful payment</button>
+  {% endif %}
+  <p><a href="{% url 'order_detail' order.pk %}">Pay later</a></p>
+</div>
+{% endblock %}

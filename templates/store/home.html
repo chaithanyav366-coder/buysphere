@@ -1,0 +1,76 @@
+{% extends "store/base.html" %}
+{% block content %}
+
+<section class="hero">
+  <div class="hero-text">
+               <span class="eyebrow" style="font-size:1.05rem;padding:8px 20px">{% if user.is_authenticated %}👋 Welcome back, {{ user.get_full_name|default:user.username }}!{% else %}👋 Welcome to BuySphere{% endif %}</span>
+    <p>Watches, bags, earphones, sunglasses and more. Handpicked, fairly priced and delivered to your door, with Cash on Delivery.</p>
+    <div class="hero-cta">
+      <a class="btn btn-lg" href="{% url 'products' %}">Shop now</a>
+      <a class="btn btn-lg btn-ghost" href="#featured">See featured picks</a>
+    </div>
+    <ul class="hero-stats">
+      <li><strong>Free</strong>delivery</li>
+      <li><strong>COD</strong>available</li>
+      <li><strong>Easy</strong>cancellation</li>
+    </ul>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <span class="float f1">⌚</span>
+    <span class="float f2">👜</span>
+    <span class="float f3">🎧</span>
+    <span class="float f4">🕶️</span>
+    <span class="float f5">💍</span>
+  </div>
+</section>
+
+{% if banners %}
+<section class="banners">
+  {% for b in banners %}
+  <div class="banner" style="background: linear-gradient(135deg, {{ b.color }}, #111827);">
+    <h2>{{ b.title }}</h2><p>{{ b.subtitle }}</p>
+    <a class="btn btn-light" href="{{ b.link }}">{{ b.button_text }}</a>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section>
+  <div class="section-head"><h2>Shop by category</h2></div>
+  <div class="cat-tiles">
+    {% for c in categories %}
+    <a class="cat-tile" href="{% url 'category' c.slug %}">
+      <span class="cat-icon">{% if c.name == 'Watches' %}⌚{% elif c.name == 'Bags' %}👜{% elif c.name == 'Wallets' %}👛{% elif c.name == 'Earphones' %}🎧{% elif c.name == 'Sunglasses' %}🕶️{% elif c.name == 'Jewellery' %}💍{% else %}🛍️{% endif %}</span>
+      <span>{{ c.name }}</span>
+    </a>
+    {% empty %}<p class="muted">No categories yet.</p>{% endfor %}
+  </div>
+</section>
+
+<section id="featured">
+  <div class="section-head"><h2>Featured products</h2><a href="{% url 'products' %}">View all →</a></div>
+  <div class="grid">{% for p in featured %}{% include "store/_product_card.html" %}{% empty %}<p class="muted">No featured products yet. Run <code>python manage.py seed_data</code>.</p>{% endfor %}</div>
+</section>
+
+<section>
+  <div class="section-head"><h2>Shop by budget</h2></div>
+  <div class="price-tiles">
+    <a href="{% url 'products' %}?max=500&sort=low"><span>Under</span><strong>₹500</strong></a>
+    <a href="{% url 'products' %}?min=500&max=1000&sort=low"><span>₹500 –</span><strong>₹1000</strong></a>
+    <a href="{% url 'products' %}?min=1000&max=2000&sort=low"><span>₹1000 –</span><strong>₹2000</strong></a>
+    <a href="{% url 'products' %}?min=2000&sort=low"><span>Above</span><strong>₹2000</strong></a>
+  </div>
+</section>
+
+<section>
+  <div class="section-head"><h2>New arrivals</h2><a href="{% url 'products' %}?sort=new">View all →</a></div>
+  <div class="grid">{% for p in latest %}{% include "store/_product_card.html" %}{% endfor %}</div>
+</section>
+
+<section class="perks">
+  <div><span>🚚</span><strong>Free delivery</strong><small>On all orders</small></div>
+  <div><span>💵</span><strong>Cash on Delivery</strong><small>Pay when it arrives</small></div>
+  <div><span>🔒</span><strong>Secure payments</strong><small>Razorpay protected</small></div>
+  <div><span>↩</span><strong>Easy cancellation</strong><small>Before shipping</small></div>
+</section>
+{% endblock %}
